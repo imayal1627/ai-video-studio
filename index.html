@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Video Studio - Prompt to Video</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+body{background:#0f0f1a;color:#fff}
+header{text-align:center;padding:25px;background:linear-gradient(90deg,#7c3aed,#ec4899)}
+header h1{font-size:30px} header p{opacity:.8;margin-top:5px}
+.container{max-width:900px;margin:auto;padding:15px}
+.box{background:#1e1e2e;padding:22px;border-radius:18px;margin-bottom:15px}
+textarea,input,select{width:100%;padding:13px;margin:8px 0;border-radius:12px;border:1px solid #444;background:#111;color:#fff}
+label{font-weight:bold;font-size:14px;opacity:.9}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button.gen{width:100%;padding:15px;background:linear-gradient(90deg,#7c3aed,#ec4899);color:#fff;border:none;border-radius:12px;font-size:17px;font-weight:bold;cursor:pointer}
+button.small{padding:10px 16px;border:none;border-radius:10px;cursor:pointer;font-weight:bold;margin:5px}
+#preview{width:100%;height:280px;border-radius:15px;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;text-align:center}
+#preview h2{font-size:26px;padding:20px;line-height:1.4}
+#preview .effect{position:absolute;inset:0;pointer-events:none}
+#status{margin-top:12px;text-align:center;font-weight:bold}
+#scriptBox{background:#111;padding:15px;border-radius:12px;margin-top:12px;line-height:1.7;white-space:pre-line}
+.hidden{display:none}
+@media(max-width:600px){.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><h1>🎬 AI Video Studio</h1><p>Type Full Prompt → Voice + Effects → Video Ready!</p></header>
+<div class="container">
+<div class="box">
+<label>✍️ Full Prompt - Video pathi full-a ezhuthu</label>
+<textarea id="prompt" rows="3" placeholder="Example: Make a 30 sec video about Black Hole, explain how PBH was born, in Tamil + English..."></textarea>
+<div class="row">
+<div><label>🎙️ Voice Option</label>
+<select id="voice">
+<option value="female">Female Voice - Soft</option>
+<option value="male">Male Voice - Deep</option>
+<option value="robot">Robot Voice - AI</option>
+<option value="child">Kids Voice - Fun</option>
+</select></div>
+<div><label>✨ Video Effect</label>
+<select id="effect" onchange="applyEffect()">
+<option value="none">No Effect - Normal</option>
+<option value="cinematic">Cinematic - Dark + Warm</option>
+<option value="neon">Neon - Purple Glow</option>
+<option value="blackwhite">Black & White - Classic</option>
+<option value="vintage">Vintage - Old Film</option>
+</select></div>
+</div>
+<div class="row">
+<div><label>⏱️ Duration</label><select id="dur"><option>15 sec - Short</option><option selected>30 sec - Medium</option><option>60 sec - Long</option></select></div>
+<div><label>🎨 Style</label><select id="style"><option>Cinematic</option><option>Cartoon</option><option>3D Animation</option><option>Documentary</option></select></div>
+</div>
+<button class="gen" onclick="generate()">✨ GENERATE VIDEO</button>
+<div id="status"></div>
+</div>
+<div class="box">
+<h3>🎥 Your AI Video Preview</h3><br>
+<div id="preview"><h2 id="previewText">Your video will appear here<br>👆 Type prompt & Generate</h2><div class="effect" id="effectLayer"></div></div><br>
+<div style="text-align:center">
+<button class="small" style="background:#22c55e;color:#fff" onclick="playVoice()">▶️ Play Voice</button>
+<button class="small" style="background:#f59e0b;color:#fff" onclick="stopVoice()">⏹️ Stop Voice</button>
+<button class="small" style="background:#3b82f6;color:#fff" onclick="downloadScript()">⬇️ Download Script</button>
+<button class="small" style="background:#ec4899;color:#fff" onclick="downloadVideo()">⬇️ Download Video Info</button>
+</div>
+<div id="scriptBox" class="hidden"></div>
+</div>
+</div>
+<script>
+let finalScript="";
+function applyEffect(){
+ let e=document.getElementById('effect').value, p=document.getElementById('preview'), l=document.getElementById('effectLayer');
+ p.style.filter=""; l.style.background=""; l.style.boxShadow="";
+ if(e=="cinematic"){ p.style.filter="brightness(.85) contrast(1.2) sepia(.3)"; }
+ if(e=="neon"){ p.style.filter="hue-rotate(40deg) saturate(1.8)"; l.style.boxShadow="inset 0 0 80px #a855f7"; }
+ if(e=="blackwhite"){ p.style.filter="grayscale(1)"; }
+ if(e=="vintage"){ p.style.filter="sepia(.7) contrast(1.1)"; }
+}
+function generate(){
+ let pr=document.getElementById('prompt').value || "Black Hole - Primordial Black Hole Story";
+ let v=document.getElementById('voice').value, ef=document.getElementById('effect').value, d=document.getElementById('dur').value, st=document.getElementById('style').value;
+ let s=document.getElementById('status'); s.innerText="⏳ AI is thinking... Writing script... Adding voice... Adding effect...";
+ let pv=document.getElementById('previewText'); pv.innerText="⏳ Generating...";
+ setTimeout(()=>{
+  s.innerText="✅ Video Ready! Press Play Voice to listen!";
+  pv.innerText="🎬 " + pr.substring(0,90) + "\n\n✨ Style: "+st+" | Effect: "+ef+" | Voice: "+v;
+  finalScript="AI VIDEO SCRIPT\n\nPrompt: "+pr+"\nVoice: "+v+"\nEffect: "+ef+"\nDuration: "+d+"\nStyle: "+st+"\n\nSCENE 1 (0-10s):\nHello friends! Today we will see - "+pr+".\n\nSCENE 2 (10-20s):\nThis is very interesting. Watch carefully, this is the main part.\n\nSCENE 3 (20-30s):\nSo that's the story! If you liked it, Like & Subscribe!\n\nCreated with AI Video Studio by Yash";
+  document.getElementById('scriptBox').classList.remove('hidden');
+  document.getElementById('scriptBox').innerText=finalScript;
+  applyEffect();
+ },2000);
+}
+function playVoice(){
+ if(!finalScript){ alert('First click GENERATE VIDEO!'); return; }
+ speechSynthesis.cancel();
+ let u=new SpeechSynthesisUtterance(finalScript.substring(0,400));
+ let v=document.getElementById('voice').value;
+ if(v=="male") u.pitch=0.6; if(v=="female") u.pitch=1.2; if(v=="robot") u.pitch=0.2; if(v=="child") u.pitch=1.8;
+ u.rate=0.95; speechSynthesis.speak(u);
+}
+function stopVoice(){ speechSynthesis.cancel(); }
+function downloadScript(){
+ if(!finalScript) return alert('First Generate Video!');
+ let b=new Blob([finalScript],{type:'text/plain'}); let a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='my-ai-video-script.txt'; a.click();
+}
+function downloadVideo(){
+ if(!finalScript) return alert('First Generate Video!');
+ let txt="AI VIDEO DETAILS\n\n"+finalScript+"\n\nNOTE: Preview video ready. Use this script in CapCut / Canva to make final video.";
+ let b=new Blob([txt],{type:'text/plain'}); let a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='my-ai-video-details.txt'; a.click();
+}
+</script>
+</body>
+</html>
